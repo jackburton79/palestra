@@ -1,0 +1,22 @@
+services:
+  pocketbase:
+    build:
+      context: .
+      args:
+        PB_VERSION: "0.40.6"
+    container_name: palestra-pocketbase
+    restart: unless-stopped
+    env_file: .env
+    ports:
+      # Solo localhost: esporlo all'esterno tramite reverse proxy con HTTPS.
+      - "127.0.0.1:8090:8090"
+    volumes:
+      - pb_data:/pb/pb_data
+    healthcheck:
+      test: ["CMD", "wget", "-qO-", "http://127.0.0.1:8090/api/health"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+volumes:
+  pb_data:
